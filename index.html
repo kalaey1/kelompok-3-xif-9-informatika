@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kantin Mie Ayam - SMAN 1 Bangkalan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF7F2;
+      color: #1E293B;
+    }
+    .card-soft {
+      background-color: #FFFFFF;
+      border: 1px solid #F3ECE1;
+      box-shadow: 0 4px 20px -2px rgba(180, 120, 40, 0.06);
+    }
+    .card-soft-amber {
+      background-color: #FFFFFF;
+      border: 1.5px solid #FDE68A;
+      box-shadow: 0 6px 24px -4px rgba(217, 119, 6, 0.08);
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receipt-modal, #receipt-modal * {
+        visibility: visible;
+      }
+      #receipt-modal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-orange-200 selection:text-orange-900">
+
+  <!-- Toast Notification Container (Pengganti alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirm Modal (Pengganti confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-orange-100 p-6 space-y-4">
+      <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900">Konfirmasi</h3>
+      <p id="confirm-message" class="text-sm text-slate-600">Apakah Anda yakin?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-600 hover:bg-orange-700 text-white">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. PORTAL MASUK AWAL (PERSIS FOTO 1) ==================== -->
+  <div id="view-landing" class="flex-1 flex flex-col items-center justify-center px-4 py-10 bg-[#FAF7F2]">
+    <div class="w-full max-w-md mx-auto flex flex-col items-center">
+      
+      <!-- Ikon Mangkuk Mie Panas Oranye di Tengah Atas -->
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-lg shadow-orange-500/25 mb-6">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Uap panas -->
+          <path d="M9 4c0 1 .8 1.5.8 2.5S9 8 9 9" />
+          <path d="M12 3.5c0 1 .8 1.5.8 2.5S12 7.5 12 8.5" />
+          <path d="M15 4c0 1 .8 1.5.8 2.5S15 8 15 9" />
+          <!-- Sumpit & Mangkuk -->
+          <path d="M18 9l-4 3" />
+          <path d="M4 12h16a8 8 0 0 1-16 0Z" fill="currentColor" fill-opacity="0.15" />
+          <path d="M8 19.5h8" />
+        </svg>
+      </div>
+
+      <!-- Judul Utama Dua Baris -->
+      <div class="text-center space-y-1 mb-3">
+        <h1 class="text-3xl sm:text-[34px] font-extrabold text-slate-900 tracking-tight leading-tight">
+          Kantin Mie Ayam,
+        </h1>
+        <h2 class="text-3xl sm:text-[34px] font-extrabold text-orange-600 tracking-tight leading-tight">
+          SMAN 1 Bangkalan
+        </h2>
+      </div>
+
+      <!-- Subjudul -->
+      <p class="text-center text-slate-500 text-sm leading-relaxed max-w-sm mb-8">
+        Pesan mie favoritmu dengan cepat, praktis, dan tanpa antre lama. Pilih mode akses di bawah ini untuk memulai.
+      </p>
+
+      <!-- Dua Kartu Pilihan Peran Vertikal -->
+      <div class="w-full space-y-5">
+        
+        <!-- Kartu 1: Masuk sebagai Pembeli -->
+        <button onclick="switchView('buyer')" class="w-full text-left card-soft-amber rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/10 group">
+          <div class="w-12 h-12 rounded-xl bg-amber-100/80 text-orange-600 flex items-center justify-center mb-4">
+            <!-- Ikon Tas Belanja -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+              <path d="M3 6h18"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+          </div>
+          <div class="text-center px-2 mb-6">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+              Masuk sebagai Pembeli
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+              Lihat daftar menu mie ayam, pilih jumlah porsi, hitung kembalian tunai, dan buat pesanan langsung.
+            </p>
+          </div>
+          <div class="pt-3.5 border-t border-amber-100 flex items-center justify-between text-xs sm:text-sm font-bold text-orange-600">
+            <span>Pesan Sekarang</span>
+            <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+          </div>
+        </button>
+
+        <!-- Kartu 2: Masuk sebagai Penjual -->
+        <button onclick="switchView('login')" class="w-full text-left card-soft rounded-2xl p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-xl group">
+          <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-4">
+            <!-- Ikon Perisai Centang -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="text-center px-2 mb-6">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">
+              Masuk sebagai Penjual
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+              Akses kasir admin untuk memantau pesanan masuk, transaksi tunai langsung, dan kelola stok menu.
+            </p>
+          </div>
+          <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800">
+            <span>Login Admin Kantin</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. TAMPILAN MODE PEMBELI (PERSIS FOTO 2 & 3 TEMA ORANYE) ==================== -->
+  <div id="view-buyer" class="hidden flex-1 flex flex-col bg-[#FAF7F2]">
+    <!-- Header Atas Bersih -->
+    <header class="bg-[#FFFDF9]/95 backdrop-blur-md border-b border-orange-100 sticky top-0 z-20">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="switchView('landing')" class="w-9 h-9 rounded-full bg-amber-50 hover:bg-amber-100 text-orange-600 flex items-center justify-center transition-colors" title="Kembali">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
+            </svg>
+          </button>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 4c0 1 .8 1.5.8 2.5S9 8 9 9" />
+              <path d="M12 3.5c0 1 .8 1.5.8 2.5S12 7.5 12 8.5" />
+              <path d="M15 4c0 1 .8 1.5.8 2.5S15 8 15 9" />
+              <path d="M18 9l-4 3" />
+              <path d="M4 12h16a8 8 0 0 1-16 0Z" />
+              <path d="M8 19.5h8" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">Kantin Mie Ayam</h1>
+            <p class="text-xs font-bold text-orange-600">SMAN 1 Bangkalan</p>
+          </div>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100/90 text-orange-800 border border-amber-200/60">
+          Mode Pembeli
+        </span>
+      </div>
+    </header>
+
+    <!-- Konten Utama Pembeli -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+      
+      <!-- Kolom Kiri: Daftar 6 Kartu Menu & Rekomendasi Budget -->
+      <div class="lg:col-span-7 space-y-5">
+        
+        <!-- Daftar Kartu Menu (Persis Foto 2) -->
+        <div id="buyer-menu-list" class="space-y-5">
+          <!-- Di-render otomatis via JS -->
+        </div>
+
+        <!-- Rekomendasi Budget — Greedy & Dynamic Programming (Persis Foto 3 dengan Warna Oranye) -->
+        <div class="card-soft rounded-2xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-xl font-extrabold text-orange-700 leading-snug">
+            Rekomendasi Budget — Greedy & Dynamic Programming
+          </h3>
+
+          <div class="space-y-2.5">
+            <label for="budget-input" class="block text-xs sm:text-sm font-bold text-slate-800">
+              Budget uang saku (Rp)
+            </label>
+            <input type="number" id="budget-input" placeholder="50000" min="1000" step="500"
+              class="w-full px-4 py-3 text-sm sm:text-base font-semibold rounded-xl border border-orange-200 bg-white focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" />
+            <button type="button" onclick="hitungRekomendasiBudget()"
+              class="w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-sm transition-colors">
+              Hitung Rekomendasi
+            </button>
+          </div>
+
+          <div id="rekomendasi-output" class="hidden space-y-4 pt-1">
+            <!-- Kotak Hasil Greedy (Tema Oranye Lembut) -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-orange-50/80 border border-orange-200/80 space-y-3">
+              <h4 class="text-base font-extrabold text-orange-800">Hasil Greedy</h4>
+              <div id="greedy-items-list" class="space-y-1.5 text-sm text-slate-700 border-b border-orange-200/80 pb-3"></div>
+              <div class="text-sm space-y-1 pt-0.5">
+                <p class="font-extrabold text-slate-900">Total: <span id="greedy-total">Rp0</span></p>
+                <p class="text-slate-600">Sisa uang: <span id="greedy-sisa">Rp0</span></p>
+              </div>
+              <button type="button" onclick="terapkanRekomendasi('greedy')"
+                class="w-full py-2 px-3 rounded-xl bg-white hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-bold transition-colors">
+                + Masukkan Paket Greedy ke Pesanan
+              </button>
+            </div>
+
+            <!-- Kotak Hasil Dynamic Programming (0/1) (Tema Oranye Lembut) -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-orange-50/80 border border-orange-200/80 space-y-3">
+              <h4 class="text-base font-extrabold text-orange-800">Hasil Dynamic Programming (0/1)</h4>
+              <div id="dp-items-list" class="space-y-1.5 text-sm text-slate-700 border-b border-orange-200/80 pb-3"></div>
+              <div class="text-sm space-y-1 pt-0.5">
+                <p class="font-extrabold text-slate-900">Total: <span id="dp-total">Rp0</span></p>
+                <p class="text-slate-600">Sisa uang: <span id="dp-sisa">Rp0</span></p>
+              </div>
+              <button type="button" onclick="terapkanRekomendasi('dp')"
+                class="w-full py-2 px-3 rounded-xl bg-white hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-bold transition-colors">
+                + Masukkan Paket Dynamic Programming ke Pesanan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identitas Pemesan Opsional -->
+        <div class="card-soft rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800">Data Pemesan (Opsional)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Nama / Kelas</label>
+              <input type="text" id="buyer-name" placeholder="Contoh: Kumala - XI F9" class="w-full px-3.5 py-2 text-sm rounded-xl border border-orange-100 bg-[#FFFDF9] focus:outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Catatan Pedas / Topping</label>
+              <input type="text" id="buyer-note" placeholder="Contoh: Pedas sedang, tanpa daun bawang" class="w-full px-3.5 py-2 text-sm rounded-xl border border-orange-100 bg-[#FFFDF9] focus:outline-none focus:border-orange-500" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Kolom Kanan: Rincian Pesanan & Kasir Tunai -->
+      <div class="lg:col-span-5">
+        <div class="card-soft rounded-2xl p-5 sticky top-20 space-y-5">
+          <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+            <h2 class="text-lg font-extrabold text-slate-900">Rincian Pesanan</h2>
+            <div class="flex items-center gap-2">
+              <span id="cart-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-orange-800">0 Porsi</span>
+              <button onclick="resetCart()" class="text-xs font-semibold text-slate-400 hover:text-orange-600" title="Reset Keranjang">Reset</button>
+            </div>
+          </div>
+
+          <!-- List Item Terpilih -->
+          <div id="cart-items-container" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            <p class="text-sm text-slate-400 text-center py-6">Belum ada menu yang dipilih.</p>
+          </div>
+
+          <!-- Total & Pembayaran Tunai -->
+          <div class="border-t border-orange-100 pt-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-600">Total Bayar</span>
+              <span id="total-display" class="text-2xl font-extrabold text-orange-600">Rp 0</span>
+            </div>
+
+            <div>
+              <label for="cash-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Uang Tunai (Rp)
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Rp</span>
+                <input type="number" id="cash-input" oninput="calculatePayment()" placeholder="0" min="0" step="500"
+                  class="w-full pl-10 pr-4 py-2.5 text-base font-bold rounded-xl border border-orange-200 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" />
+              </div>
+
+              <!-- Tombol Nominal Cepat -->
+              <div class="grid grid-cols-4 gap-1.5 mt-2">
+                <button type="button" onclick="setExactCash()" class="text-xs font-bold py-1.5 px-2 rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition-colors">
+                  Uang Pas
+                </button>
+                <button type="button" onclick="setCash(15000)" class="text-xs font-semibold py-1.5 px-2 rounded-lg bg-amber-50/70 text-slate-700 hover:bg-amber-100 transition-colors">
+                  15.000
+                </button>
+                <button type="button" onclick="setCash(20000)" class="text-xs font-semibold py-1.5 px-2 rounded-lg bg-amber-50/70 text-slate-700 hover:bg-amber-100 transition-colors">
+                  20.000
+                </button>
+                <button type="button" onclick="setCash(50000)" class="text-xs font-semibold py-1.5 px-2 rounded-lg bg-amber-50/70 text-slate-700 hover:bg-amber-100 transition-colors">
+                  50.000
+                </button>
+              </div>
+            </div>
+
+            <!-- Status Kembalian / Uang Kurang -->
+            <div id="payment-status-box" class="p-3.5 rounded-xl bg-[#FAF7F2] border border-orange-100 flex items-center justify-between">
+              <span id="payment-status-label" class="text-sm font-semibold text-slate-600">Kembalian</span>
+              <span id="payment-status-value" class="text-lg font-extrabold text-slate-800">Rp 0</span>
+            </div>
+
+            <button id="btn-checkout" onclick="processOrder()" disabled
+              class="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-orange-600 hover:bg-orange-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-md shadow-orange-500/20 transition-all">
+              Bayar & Cetak Struk
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== 3. TAMPILAN LOGIN PENJUAL ==================== -->
+  <div id="view-login" class="hidden flex-1 flex flex-col items-center justify-center p-4 bg-[#FAF7F2]">
+    <div class="w-full max-w-md card-soft rounded-2xl p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="switchView('landing')" class="inline-flex items-center text-xs font-bold text-orange-600 hover:text-orange-700">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          Kembali
+        </button>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Admin Panel</span>
+      </div>
+
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center mx-auto mb-3 shadow-md shadow-orange-500/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Masuk sebagai Penjual</h2>
+        <p class="text-sm font-semibold text-orange-600">Masukkan username kata sandi admin</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Username Admin</label>
+          <input type="text" id="admin-username" required placeholder="Masukkan username admin"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-orange-200 focus:outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Kata Sandi Admin</label>
+          <input type="password" id="admin-password" required placeholder="Masukkan kata sandi admin"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-orange-200 focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-600">
+          Username atau kata sandi admin salah!
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md shadow-orange-500/20 transition-colors">
+          Masuk ke Dashboard Kasir
+        </button>
+      </form>
+
+      <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/60 text-center">
+        <p class="text-xs text-slate-600">
+          Akun Default: <span class="font-bold text-slate-900">admin</span> &bull; Sandi: <span class="font-bold text-slate-900">admin123</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. DASHBOARD PENJUAL / ADMIN ==================== -->
+  <div id="view-admin" class="hidden flex-1 flex flex-col bg-[#FAF7F2]">
+    <header class="bg-[#FFFDF9] border-b border-orange-100 sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">Kantin Mie Ayam, SMAN 1 Bangkalan</h1>
+            <span class="text-xs text-orange-600 font-bold">Dashboard Penjual & Kasir Admin</span>
+          </div>
+        </div>
+        <button onclick="logoutAdmin()" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-red-600 text-orange-700 hover:text-white border border-orange-200 transition-colors">
+          Keluar Admin
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+      <!-- Ringkasan Statistik (Dihitung secara Rekursif) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-bold text-slate-500 uppercase">Total Pendapatan</p>
+          <p id="stat-revenue" class="text-2xl font-extrabold text-orange-600 mt-1">Rp 0</p>
+        </div>
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-bold text-slate-500 uppercase">Total Transaksi</p>
+          <p id="stat-orders" class="text-2xl font-extrabold text-slate-900 mt-1">0 Pesanan</p>
+        </div>
+        <div class="card-soft p-5 rounded-2xl">
+          <p class="text-xs font-bold text-slate-500 uppercase">Total Porsi Terjual</p>
+          <p id="stat-portions" class="text-2xl font-extrabold text-amber-600 mt-1">0 Porsi</p>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab Admin -->
+      <div class="flex gap-2 border-b border-orange-200/60 pb-2.5">
+        <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="px-4 py-2 rounded-xl text-sm font-bold bg-orange-600 text-white shadow-sm">
+          Pesanan & Riwayat
+        </button>
+        <button onclick="switchAdminTab('menu')" id="tab-btn-menu" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-orange-100/60">
+          Kelola Menu & Harga
+        </button>
+      </div>
+
+      <!-- Tab 1: Daftar Pesanan -->
+      <div id="admin-tab-orders" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-slate-900">Riwayat Transaksi Masuk</h2>
+          <button onclick="clearOrderHistory()" class="text-xs font-bold text-red-600 hover:underline">
+            Hapus Semua Riwayat
+          </button>
+        </div>
+        <div id="admin-orders-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Tab 2: Kelola Menu -->
+      <div id="admin-tab-menu" class="hidden space-y-6">
+        <div class="card-soft p-5 rounded-2xl space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900">Tambah Menu Baru</h3>
+          <form onsubmit="addNewMenuItem(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="new-menu-name" required placeholder="Nama Menu (misal: Mie Ayam Bakso)"
+              class="px-3.5 py-2 text-sm rounded-xl border border-orange-200 focus:outline-none focus:border-orange-500" />
+            <input type="number" id="new-menu-price" required placeholder="Harga (misal: 15000)" min="500" step="500"
+              class="px-3.5 py-2 text-sm rounded-xl border border-orange-200 focus:outline-none focus:border-orange-500" />
+            <button type="submit" class="py-2 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm">
+              + Tambah Menu
+            </button>
+          </form>
+        </div>
+
+        <div id="admin-menu-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL STRUK PEMBAYARAN ==================== -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 space-y-4 font-mono text-sm">
+      <div class="text-center border-b border-dashed border-slate-300 pb-3">
+        <h3 class="font-bold text-base uppercase text-slate-900">Kantin Mie Ayam</h3>
+        <p class="text-xs text-orange-600 font-bold">SMAN 1 Bangkalan</p>
+        <p id="receipt-date" class="text-[11px] text-slate-400 mt-1"></p>
+        <p id="receipt-customer" class="text-xs font-semibold text-slate-700 mt-1"></p>
+      </div>
+
+      <div id="receipt-items" class="space-y-1.5 border-b border-dashed border-slate-300 pb-3 text-xs"></div>
+
+      <div class="space-y-1 text-xs">
+        <div class="flex justify-between font-bold text-sm text-slate-900">
+          <span>TOTAL BAYAR</span>
+          <span id="receipt-total">Rp 0</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>UANG TUNAI</span>
+          <span id="receipt-cash">Rp 0</span>
+        </div>
+        <div class="flex justify-between font-bold text-orange-600">
+          <span>KEMBALIAN</span>
+          <span id="receipt-change">Rp 0</span>
+        </div>
+      </div>
+
+      <div id="receipt-note-box" class="hidden text-[11px] bg-orange-50 p-2 rounded text-orange-900"></div>
+
+      <p class="text-center text-[11px] text-slate-400 pt-2">Terima kasih telah berbelanja!</p>
+
+      <div class="grid grid-cols-2 gap-2 pt-2 no-print font-sans">
+        <button onclick="window.print()" class="py-2.5 px-3 rounded-xl border border-orange-200 font-bold text-xs text-orange-700 hover:bg-orange-50">
+          Cetak Struk
+        </button>
+        <button onclick="closeReceiptModal()" class="py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-700 font-bold text-xs text-white">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // Data 6 Menu Kantin Mie Ayam SMAN 1 Bangkalan (Persis Foto 2 & Foto 3)
+    const DEFAULT_MENU = [
+      {
+        id: "1",
+        name: "Mie Ayam",
+        price: 12000,
+        badge: "Favorit",
+        bannerBg: "bg-gradient-to-r from-amber-100/90 to-yellow-100/80",
+        bowlColor: "#C26D00",
+        desc: "Mie telur kenyal dengan topping ayam kecap manis gurih, sawi hijau segar, dan kuah kaldu hangat.",
+        available: true
+      },
+      {
+        id: "2",
+        name: "Mie Pangsit Jakarta",
+        price: 12000,
+        badge: "Spesial",
+        bannerBg: "bg-gradient-to-r from-orange-100/80 to-rose-100/70",
+        bowlColor: "#EA580C",
+        desc: "Mie ayam khas Jakarta bertekstur lembut dengan pangsit rebus/goreng renyah dan taburan daun bawang.",
+        available: true
+      },
+      {
+        id: "3",
+        name: "Mie Chili Oil",
+        price: 12000,
+        badge: "Pedas Nikmat",
+        bannerBg: "bg-gradient-to-r from-orange-100/90 to-red-100/70",
+        bowlColor: "#DC2626",
+        desc: "Mie kenyal berpadu racikan minyak cabai pedas aromatik dengan taburan ayam gurih dan wijen.",
+        available: true
+      },
+      {
+        id: "4",
+        name: "Pentol",
+        price: 1000,
+        badge: "Camilan",
+        bannerBg: "bg-gradient-to-r from-amber-100/80 to-orange-100/70",
+        bowlColor: "#B45309",
+        desc: "Pentol daging kenyal gurih yang cocok sebagai pelengkap hidangan mie.",
+        available: true
+      },
+      {
+        id: "5",
+        name: "Ceker",
+        price: 3000,
+        badge: "Ekstra",
+        bannerBg: "bg-gradient-to-r from-orange-100/80 to-amber-100/80",
+        bowlColor: "#C2590C",
+        desc: "Ceker ayam empuk bumbu rempah gurih meresap hingga ke tulang.",
+        available: true
+      },
+      {
+        id: "6",
+        name: "Wonton",
+        price: 1500,
+        badge: "Pelengkap",
+        bannerBg: "bg-gradient-to-r from-yellow-100/80 to-amber-100/70",
+        bowlColor: "#D97706",
+        desc: "Pangsit isi ayam lembut dengan kulit tipis dan siraman bumbu gurih.",
+        available: true
+      }
+    ];
+
+    const ADMIN_ACCOUNTS = [
+      { user: "admin", pass: "admin123" }
+    ];
+
+    let storedMenu = JSON.parse(localStorage.getItem('kantin_mie_menu_v3'));
+    let menuItems = (storedMenu && storedMenu.length > 0) ? storedMenu : DEFAULT_MENU;
+    let ordersHistory = JSON.parse(localStorage.getItem('kantin_mie_orders')) || [];
+    let cart = {}; // { id: qty }
+    let lastRecommendations = { greedy: [], dp: [] };
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka).toLocaleString("id-ID");
+    }
+
+    function formatRupiahCompact(angka) {
+      return "Rp" + Number(angka).toLocaleString("id-ID");
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-600' : (type === 'success' ? 'bg-orange-600' : 'bg-slate-900');
+      toast.className = `${bgClass} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-opacity duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+
+      const btnCancel = document.getElementById('confirm-cancel');
+      const btnOk = document.getElementById('confirm-ok');
+
+      const cleanup = () => modal.classList.add('hidden');
+      btnCancel.onclick = cleanup;
+      btnOk.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem('kantin_mie_menu_v3', JSON.stringify(menuItems));
+      localStorage.setItem('kantin_mie_orders', JSON.stringify(ordersHistory));
+    }
+
+    // ==================== FUNGSI REKURSIF ====================
+    // 1. Rekursif menghitung total & jumlah porsi keranjang belanja
+    function hitungTotalRekursif(entries, index = 0) {
+      if (index >= entries.length) return { total: 0, count: 0 };
+      const [id, qty] = entries[index];
+      const item = menuItems.find(m => m.id === id);
+      const subTotal = item ? item.price * qty : 0;
+      const subCount = item ? qty : 0;
+      const sisa = hitungTotalRekursif(entries, index + 1);
+      return {
+        total: subTotal + sisa.total,
+        count: subCount + sisa.count
+      };
+    }
+
+    // 2. Rekursif verifikasi akun login penjual/admin
+    function verifikasiAdminRekursif(username, password, index = 0) {
+      if (index >= ADMIN_ACCOUNTS.length) return false;
+      if (ADMIN_ACCOUNTS[index].user === username && ADMIN_ACCOUNTS[index].pass === password) {
+        return true;
+      }
+      return verifikasiAdminRekursif(username, password, index + 1);
+    }
+
+    // 3. Rekursif menghitung total pendapatan & porsi pada riwayat pesanan admin
+    function hitungStatistikRekursif(orders, index = 0) {
+      if (index >= orders.length) return { revenue: 0, portions: 0 };
+      const order = orders[index];
+      const porsiOrderIni = order.items.reduce((acc, i) => acc + i.qty, 0);
+      const sisa = hitungStatistikRekursif(orders, index + 1);
+      return {
+        revenue: order.total + sisa.revenue,
+        portions: porsiOrderIni + sisa.portions
+      };
+    }
+
+    // ==================== ALGORITMA GREEDY & DYNAMIC PROGRAMMING (0/1) ====================
+    function hitungPaketGreedy(budget) {
+      // Prioritaskan menu harga tertinggi terlebih dahulu
+      const tersedia = menuItems
+        .filter(m => m.available)
+        .sort((a, b) => b.price - a.price);
+
+      let sisa = budget;
+      let hasil = [];
+
+      for (const item of tersedia) {
+        if (sisa >= item.price) {
+          const qty = Math.floor(sisa / item.price);
+          sisa -= qty * item.price;
+          hasil.push({ item, qty });
+        }
+      }
+
+      const total = budget - sisa;
+      return { items: hasil, total, sisa };
+    }
+
+    function hitungPaketDP01(budget) {
+      // 0/1 Knapsack Dynamic Programming: memaksimalkan total belanja dengan variasi menu unik (maks 1 porsi per item)
+      const tersedia = menuItems.filter(m => m.available);
+      const n = tersedia.length;
+      const dp = Array.from({ length: n + 1 }, () => Array(budget + 1).fill(0));
+
+      for (let i = 1; i <= n; i++) {
+        const harga = tersedia[i - 1].price;
+        for (let w = 0; w <= budget; w++) {
+          if (harga <= w) {
+            dp[i][w] = Math.max(dp[i - 1][w], dp[i - 1][w - harga] + harga);
+          } else {
+            dp[i][w] = dp[i - 1][w];
+          }
+        }
+      }
+
+      let w = budget;
+      const terpilih = [];
+      for (let i = n; i > 0; i--) {
+        if (dp[i][w] !== dp[i - 1][w]) {
+          const item = tersedia[i - 1];
+          terpilih.unshift({ item, qty: 1 });
+          w -= item.price;
+        }
+      }
+
+      const total = dp[n][budget];
+      const sisa = budget - total;
+      return { items: terpilih, total, sisa };
+    }
+
+    function hitungRekomendasiBudget() {
+      const budget = parseInt(document.getElementById('budget-input').value) || 0;
+      const outputBox = document.getElementById('rekomendasi-output');
+
+      if (budget <= 0) {
+        showToast("Masukkan nominal budget uang saku terlebih dahulu!", "error");
+        return;
+      }
+
+      const greedy = hitungPaketGreedy(budget);
+      const dp = hitungPaketDP01(budget);
+      lastRecommendations = { greedy: greedy.items, dp: dp.items };
+
+      // Render Hasil Greedy
+      const greedyList = document.getElementById('greedy-items-list');
+      if (greedy.items.length === 0) {
+        greedyList.innerHTML = `<p class="text-slate-400 italic">Budget belum mencukupi untuk membeli menu.</p>`;
+      } else {
+        greedyList.innerHTML = greedy.items.map(g => `
+          <div class="flex justify-between items-center">
+            <span>${g.item.name} &times; ${g.qty}</span>
+            <span class="font-extrabold text-slate-900">${formatRupiahCompact(g.item.price * g.qty)}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('greedy-total').textContent = formatRupiahCompact(greedy.total);
+      document.getElementById('greedy-sisa').textContent = formatRupiahCompact(greedy.sisa);
+
+      // Render Hasil Dynamic Programming (0/1)
+      const dpList = document.getElementById('dp-items-list');
+      if (dp.items.length === 0) {
+        dpList.innerHTML = `<p class="text-slate-400 italic">Budget belum mencukupi untuk membeli menu.</p>`;
+      } else {
+        dpList.innerHTML = dp.items.map(d => `
+          <div class="flex justify-between items-center">
+            <span>${d.item.name} &times; ${d.qty}</span>
+            <span class="font-extrabold text-slate-900">${formatRupiahCompact(d.item.price * d.qty)}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('dp-total').textContent = formatRupiahCompact(dp.total);
+      document.getElementById('dp-sisa').textContent = formatRupiahCompact(dp.sisa);
+
+      outputBox.classList.remove('hidden');
+    }
+
+    function terapkanRekomendasi(tipe) {
+      const daftar = lastRecommendations[tipe];
+      if (!daftar || daftar.length === 0) return;
+
+      cart = {};
+      for (const entry of daftar) {
+        cart[entry.item.id] = entry.qty;
+      }
+      renderBuyerMenu();
+      renderCart();
+      showToast(`Paket ${tipe === 'greedy' ? 'Greedy' : 'Dynamic Programming'} diterapkan ke pesanan!`, 'success');
+    }
+
+    // ==================== ILUSTRASI SVG MANGKUK MIE (PERSIS FOTO 2) ====================
+    function getBowlIllustrationSVG(bowlColor = "#C26D00") {
+      return `
+        <svg viewBox="0 0 120 90" class="w-28 h-20 mx-auto drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Sumpit Cokelat -->
+          <rect x="24" y="18" width="72" height="3.2" rx="1.6" transform="rotate(6 24 18)" fill="#78350F"/>
+          <rect x="24" y="25" width="72" height="3.2" rx="1.6" transform="rotate(2 24 25)" fill="#92400E"/>
+          <!-- Helai Mie Kuning -->
+          <rect x="40" y="24" width="4.5" height="26" rx="2" fill="#FACC15"/>
+          <rect x="48" y="25" width="4.5" height="25" rx="2" fill="#FDE047"/>
+          <rect x="56" y="26" width="4.5" height="24" rx="2" fill="#FACC15"/>
+          <!-- Topping Sawi Hijau & Ayam/Bakso -->
+          <circle cx="46" cy="48" r="8" fill="#16A34A"/>
+          <circle cx="72" cy="48" r="8" fill="#A16207"/>
+          <circle cx="60" cy="47" r="6" fill="#F59E0B"/>
+          <!-- Badan Mangkuk -->
+          <path d="M24 48H96C96 66 81 78 60 78C39 78 24 66 24 48Z" fill="${bowlColor}"/>
+          <!-- Bibir Mangkuk -->
+          <rect x="22" y="46" width="76" height="4" rx="2" fill="#B45309"/>
+          <!-- Kaki Mangkuk -->
+          <rect x="44" y="77" width="32" height="5" rx="2.5" fill="#78350F"/>
+        </svg>
+      `;
+    }
+
+    // ==================== NAVIGASI HALAMAN ====================
+    function switchView(viewName) {
+      ['landing', 'buyer', 'login', 'admin'].forEach(v => {
+        document.getElementById('view-' + v).classList.add('hidden');
+      });
+      document.getElementById('view-' + viewName).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (viewName === 'buyer') {
+        renderBuyerMenu();
+        renderCart();
+      } else if (viewName === 'admin') {
+        renderAdminDashboard();
+      }
+    }
+
+    // ==================== LOGIKA PEMBELI ====================
+    function renderBuyerMenu() {
+      const container = document.getElementById('buyer-menu-list');
+      container.innerHTML = '';
+
+      menuItems.forEach((item, index) => {
+        const qty = cart[item.id] || 0;
+        const bannerBg = item.bannerBg || 'bg-gradient-to-r from-amber-100/90 to-orange-100/80';
+        const badgeText = item.badge || 'Menu';
+        const descText = item.desc || 'Menu spesial Kantin Mie Ayam SMAN 1 Bangkalan.';
+
+        const card = document.createElement('div');
+        card.className = `card-soft rounded-2xl p-4 sm:p-5 transition-all ${
+          !item.available ? 'opacity-60' : (qty > 0 ? 'ring-2 ring-orange-400/70' : '')
+        }`;
+
+        card.innerHTML = `
+          <!-- Banner Ilustrasi Atas (Persis Foto 2) -->
+          <div class="relative rounded-xl ${bannerBg} py-5 px-4 mb-4 flex items-center justify-center overflow-hidden">
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white text-orange-800 text-xs font-bold shadow-xs">
+              ${badgeText}
+            </span>
+            <span class="absolute top-3 right-3 w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center shadow-xs">
+              ${index + 1}
+            </span>
+            ${getBowlIllustrationSVG(item.bowlColor)}
+          </div>
+
+          <!-- Judul & Deskripsi Menu -->
+          <div class="space-y-1.5 pb-4 border-b border-orange-100/80">
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${item.name}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">${descText}</p>
+          </div>
+
+          <!-- Harga & Tombol Pill Oranye "+ Tambah" (Persis Foto 2) -->
+          <div class="pt-3.5 flex items-center justify-between gap-3">
+            <div>
+              <span class="block text-[11px] font-medium text-slate-400">Harga</span>
+              <span class="text-lg sm:text-xl font-extrabold text-orange-600">${formatRupiah(item.price)}</span>
+            </div>
+
+            <div>
+              ${!item.available ? `
+                <span class="px-3.5 py-2 rounded-full bg-red-100 text-red-700 text-xs font-bold">Stok Habis</span>
+              ` : (qty === 0 ? `
+                <button onclick="updateQty('${item.id}', 1)"
+                  class="px-5 py-2.5 rounded-full bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-bold shadow-sm shadow-orange-500/20 transition-all active:scale-95">
+                  + Tambah
+                </button>
+              ` : `
+                <div class="inline-flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-full p-1">
+                  <button onclick="updateQty('${item.id}', -1)"
+                    class="w-8 h-8 rounded-full bg-white hover:bg-orange-100 text-orange-700 font-extrabold flex items-center justify-center shadow-2xs">-</button>
+                  <span class="w-7 text-center font-extrabold text-sm text-slate-900">${qty}</span>
+                  <button onclick="updateQty('${item.id}', 1)"
+                    class="w-8 h-8 rounded-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold flex items-center justify-center shadow-2xs">+</button>
+                </div>
+              `)}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateQty(id, delta) {
+      const current = cart[id] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete cart[id];
+      } else {
+        cart[id] = next;
+      }
+      renderBuyerMenu();
+      renderCart();
+    }
+
+    function getCartTotal() {
+      return hitungTotalRekursif(Object.entries(cart));
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const { total, count } = getCartTotal();
+
+      document.getElementById('cart-badge').textContent = `${count} Porsi`;
+      document.getElementById('total-display').textContent = formatRupiah(total);
+
+      if (count === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Belum ada menu yang dipilih.</p>`;
+      } else {
+        container.innerHTML = '';
+        for (const [id, qty] of Object.entries(cart)) {
+          const item = menuItems.find(m => m.id === id);
+          if (!item) continue;
+          const subtotal = item.price * qty;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between text-sm bg-orange-50/60 border border-orange-100 p-2.5 rounded-xl';
+          row.innerHTML = `
+            <div>
+              <p class="font-bold text-slate-800">${item.name}</p>
+              <p class="text-xs text-slate-500">${qty} x ${formatRupiah(item.price)}</p>
+            </div>
+            <span class="font-extrabold text-slate-900">${formatRupiah(subtotal)}</span>
+          `;
+          container.appendChild(row);
+        }
+      }
+      calculatePayment();
+    }
+
+    function setCash(amount) {
+      document.getElementById('cash-input').value = amount;
+      calculatePayment();
+    }
+
+    function setExactCash() {
+      const { total } = getCartTotal();
+      document.getElementById('cash-input').value = total;
+      calculatePayment();
+    }
+
+    function calculatePayment() {
+      const { total, count } = getCartTotal();
+      const cash = parseInt(document.getElementById('cash-input').value) || 0;
+      const box = document.getElementById('payment-status-box');
+      const label = document.getElementById('payment-status-label');
+      const value = document.getElementById('payment-status-value');
+      const btn = document.getElementById('btn-checkout');
+
+      if (count === 0) {
+        box.className = 'p-3.5 rounded-xl bg-[#FAF7F2] border border-orange-100 flex items-center justify-between';
+        label.textContent = 'Kembalian';
+        label.className = 'text-sm font-semibold text-slate-600';
+        value.textContent = 'Rp 0';
+        value.className = 'text-lg font-extrabold text-slate-800';
+        btn.disabled = true;
+        return;
+      }
+
+      if (cash >= total) {
+        const change = cash - total;
+        box.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between';
+        label.textContent = 'Kembalian';
+        label.className = 'text-sm font-bold text-orange-800';
+        value.textContent = formatRupiah(change);
+        value.className = 'text-lg font-extrabold text-orange-700';
+        btn.disabled = false;
+      } else {
+        const kurang = total - cash;
+        box.className = 'p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-center justify-between';
+        label.textContent = 'Uang Kurang';
+        label.className = 'text-sm font-bold text-red-800';
+        value.textContent = formatRupiah(kurang);
+        value.className = 'text-lg font-extrabold text-red-700';
+        btn.disabled = true;
+      }
+    }
+
+    function resetCart() {
+      cart = {};
+      document.getElementById('cash-input').value = '';
+      document.getElementById('buyer-name').value = '';
+      document.getElementById('buyer-note').value = '';
+      document.getElementById('budget-input').value = '';
+      document.getElementById('rekomendasi-output').classList.add('hidden');
+      renderBuyerMenu();
+      renderCart();
+    }
+
+    function processOrder() {
+      const { total, count } = getCartTotal();
+      const cash = parseInt(document.getElementById('cash-input').value) || 0;
+      if (count === 0 || cash < total) return;
+
+      const customerName = document.getElementById('buyer-name').value.trim() || 'Pembeli Umum';
+      const note = document.getElementById('buyer-note').value.trim();
+      const change = cash - total;
+      const now = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+      const itemsList = Object.entries(cart).map(([id, qty]) => {
+        const item = menuItems.find(m => m.id === id);
+        return {
+          name: item.name,
+          price: item.price,
+          qty: qty,
+          subtotal: item.price * qty
+        };
+      });
+
+      const orderRecord = {
+        id: 'ORD-' + Date.now().toString().slice(-6),
+        date: now,
+        customer: customerName,
+        note: note,
+        items: itemsList,
+        total: total,
+        cash: cash,
+        change: change
+      };
+
+      ordersHistory.unshift(orderRecord);
+      saveState();
+
+      document.getElementById('receipt-date').textContent = `${orderRecord.id} • ${orderRecord.date}`;
+      document.getElementById('receipt-customer').textContent = `Pemesan: ${orderRecord.customer}`;
+
+      const receiptItemsEl = document.getElementById('receipt-items');
+      receiptItemsEl.innerHTML = itemsList.map(i => `
+        <div class="flex justify-between">
+          <span>${i.name} x${i.qty}</span>
+          <span>${formatRupiah(i.subtotal)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('receipt-total').textContent = formatRupiah(total);
+      document.getElementById('receipt-cash').textContent = formatRupiah(cash);
+      document.getElementById('receipt-change').textContent = formatRupiah(change);
+
+      const noteBox = document.getElementById('receipt-note-box');
+      if (note) {
+        noteBox.textContent = `Catatan: ${note}`;
+        noteBox.classList.remove('hidden');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+      resetCart();
+    }
+
+    // ==================== LOGIKA PENJUAL / ADMIN (REKURSIF) ====================
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('admin-username').value.trim();
+      const pass = document.getElementById('admin-password').value.trim();
+      const errorEl = document.getElementById('login-error');
+
+      if (verifikasiAdminRekursif(user, pass)) {
+        errorEl.classList.add('hidden');
+        document.getElementById('admin-username').value = '';
+        document.getElementById('admin-password').value = '';
+        switchView('admin');
+      } else {
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      switchView('landing');
+    }
+
+    function switchAdminTab(tab) {
+      const ordersTab = document.getElementById('admin-tab-orders');
+      const menuTab = document.getElementById('admin-tab-menu');
+      const btnOrders = document.getElementById('tab-btn-orders');
+      const btnMenu = document.getElementById('tab-btn-menu');
+
+      if (tab === 'orders') {
+        ordersTab.classList.remove('hidden');
+        menuTab.classList.add('hidden');
+        btnOrders.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-orange-600 text-white shadow-sm';
+        btnMenu.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-orange-100/60';
+      } else {
+        ordersTab.classList.add('hidden');
+        menuTab.classList.remove('hidden');
+        btnMenu.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-orange-600 text-white shadow-sm';
+        btnOrders.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-orange-100/60';
+      }
+    }
+
+    function renderAdminDashboard() {
+      const stats = hitungStatistikRekursif(ordersHistory);
+      const totalOrders = ordersHistory.length;
+
+      document.getElementById('stat-revenue').textContent = formatRupiah(stats.revenue);
+      document.getElementById('stat-orders').textContent = `${totalOrders} Pesanan`;
+      document.getElementById('stat-portions').textContent = `${stats.portions} Porsi`;
+
+      const ordersContainer = document.getElementById('admin-orders-list');
+      if (ordersHistory.length === 0) {
+        ordersContainer.innerHTML = `<div class="card-soft p-8 rounded-2xl text-center text-sm text-slate-400">Belum ada transaksi masuk.</div>`;
+      } else {
+        ordersContainer.innerHTML = ordersHistory.map(o => `
+          <div class="card-soft p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-orange-800">${o.id}</span>
+                <span class="text-xs text-slate-400">${o.date}</span>
+              </div>
+              <p class="font-extrabold text-slate-900">${o.customer}</p>
+              <p class="text-xs text-slate-600">${o.items.map(i => `${i.name} (x${i.qty})`).join(', ')}</p>
+              ${o.note ? `<p class="text-xs text-orange-700 italic">Catatan: ${o.note}</p>` : ''}
+            </div>
+            <div class="text-left sm:text-right border-t sm:border-t-0 pt-2 sm:pt-0 border-orange-100">
+              <p class="text-base font-extrabold text-orange-600">${formatRupiah(o.total)}</p>
+              <p class="text-xs text-slate-500">Tunai: ${formatRupiah(o.cash)} • Kembali: ${formatRupiah(o.change)}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const menuContainer = document.getElementById('admin-menu-list');
+      menuContainer.innerHTML = menuItems.map(item => `
+        <div class="card-soft p-4 rounded-2xl flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-extrabold text-slate-900">${item.name}</h4>
+            <p class="text-sm font-bold text-orange-600">${formatRupiah(item.price)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleMenuStock('${item.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${
+              item.available ? 'bg-amber-100 text-orange-800' : 'bg-red-100 text-red-700'
+            }">
+              ${item.available ? 'Tersedia' : 'Habis'}
+            </button>
+            <button onclick="deleteMenuItem('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" title="Hapus Menu">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addNewMenuItem(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-menu-name').value.trim();
+      const price = parseInt(document.getElementById('new-menu-price').value) || 0;
+      if (!name || price <= 0) return;
+
+      menuItems.push({
+        id: Date.now().toString(),
+        name: name,
+        price: price,
+        badge: "Baru",
+        bannerBg: "bg-gradient-to-r from-amber-100/90 to-orange-100/80",
+        bowlColor: "#D97706",
+        desc: "Menu spesial Kantin Mie Ayam SMAN 1 Bangkalan.",
+        available: true
+      });
+      saveState();
+      document.getElementById('new-menu-name').value = '';
+      document.getElementById('new-menu-price').value = '';
+      renderAdminDashboard();
+      showToast('Menu baru berhasil ditambahkan!', 'success');
+    }
+
+    function toggleMenuStock(id) {
+      const item = menuItems.find(m => m.id === id);
+      if (item) {
+        item.available = !item.available;
+        saveState();
+        renderAdminDashboard();
+      }
+    }
+
+    function deleteMenuItem(id) {
+      showConfirm('Hapus Menu', 'Hapus menu ini dari daftar kantin?', () => {
+        menuItems = menuItems.filter(m => m.id !== id);
+        saveState();
+        renderAdminDashboard();
+        showToast('Menu berhasil dihapus.', 'info');
+      });
+    }
+
+    function clearOrderHistory() {
+      showConfirm('Hapus Riwayat', 'Yakin ingin menghapus semua riwayat pesanan?', () => {
+        ordersHistory = [];
+        saveState();
+        renderAdminDashboard();
+        showToast('Semua riwayat pesanan telah dihapus.', 'info');
+      });
+    }
+  </script>
+</body>
+</html>
